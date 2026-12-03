@@ -1,0 +1,39 @@
+name: Build FilePickerFix2
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: brew install ldid make
+
+      - name: Install Theos
+        run: |
+          git clone --recursive https://github.com/theos/theos.git $HOME/theos
+          echo "THEOS=$HOME/theos" >> $GITHUB_ENV
+
+      - name: Get iOS SDK
+        run: |
+          git clone --depth 1 https://github.com/theos/sdks.git /tmp/sdks
+          cp -R /tmp/sdks/iPhoneOS16.5.sdk $HOME/theos/sdks/
+
+      - name: Build
+        run: gmake FINALPACKAGE=1
+
+      - name: Locate dylib
+        run: |
+          mkdir out
+          find .theos/obj -name "*.dylib" -exec cp {} out/ \;
+          ls -la out
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: FilePickerFix2
+          path: out/*.dylib
