@@ -13,7 +13,7 @@
 
 // الواجهة القديمة
 - (instancetype)initWithDocumentTypes:(NSArray<NSString *> *)types inMode:(UIDocumentPickerMode)mode {
-    if (mode == UIDocumentPickerModeOpen) mode = UIDocumentPickerModeImport;
+    if (mode == (UIDocumentPickerMode)1) mode = (UIDocumentPickerMode)0;
     return %orig(types, mode);
 }
 %end
